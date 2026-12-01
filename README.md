@@ -1,6 +1,6 @@
-[![make.fun bounty](https://make.fun/api/badges/best-arcade-game-20261201/bounty.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000)
-[![make.fun entry](https://make.fun/api/badges/best-arcade-game-20261201/entry.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000)
-[![make.fun](https://make.fun/api/badges/best-arcade-game-20261201/makefun.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000)
+[![make.fun · best-arcade-game-20261201-2000](https://make.fun/badge/best-arcade-game-20261201-2000.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![rank](https://make.fun/badge/best-arcade-game-20261201-2000/yuumu2/best-arcade-game-20261201/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![reward](https://make.fun/badge/best-arcade-game-20261201-2000/yuumu2/best-arcade-game-20261201/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 
 **Competition:** [make.fun/bounty/best-arcade-game-20261201-2000](https://make.fun/bounty/best-arcade-game-20261201-2000)
 
