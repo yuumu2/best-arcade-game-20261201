@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<link rel="icon" href="data:,">
+<title>STARFALL ARENA</title>
+<style>
+  html,body { margin:0; height:100%; background:#03050e; overflow:hidden }
+  body { display:grid; place-items:center }
+  canvas { display:block; width:min(100vw,177.7778vh); height:auto; aspect-ratio:16/9 }
+</style>
+<canvas width="1280" height="720" aria-label="Starfall Arena. Move with arrows or WASD, fire with Z or Space, restart with R."></canvas>
+<script type="module" src="./src/main.js"></script>
+</html>
