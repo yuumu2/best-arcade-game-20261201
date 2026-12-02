@@ -298,10 +298,10 @@ function hud(ctx, world) {
   text(ctx, `SCORE ${number(world.score)}`, 640, 29, 32, ink, 'center');
   text(ctx, `HI ${number(world.high)}`, 640, 57, 18, pale, 'center');
   ctx.fillStyle = '#22314e';
-  ctx.fillRect(479, 76, 322, 7);
+  ctx.fillRect(479, 76, 322, 12);
   const overdrive = world.combo >= OVERDRIVE_COMBO;
   ctx.fillStyle = world.grazeFlash > 0 || overdrive ? gold : aqua;
-  ctx.fillRect(479, 76, 322 * Math.min(1, world.chain / CHAIN_TIME), 7);
+  ctx.fillRect(479, 76, 322 * Math.min(1, world.chain / CHAIN_TIME), 12);
   text(ctx, `COMBO ×${world.combo}`, 828, 80, 19, overdrive ? gold : aqua);
   if (overdrive) {
     polygon(ctx, [489, 89, 791, 89, 780, 110, 500, 110], '#5b3824', '#f1bd66');
@@ -440,9 +440,9 @@ export function render(ctx, world) {
     const boss = world.enemies.find(enemy => enemy.kind === 'boss');
     if (boss && world.waveAge > 1.65) {
       ctx.fillStyle = '#371b36';
-      ctx.fillRect(453, 642, 374, 7);
+      ctx.fillRect(453, 642, 374, 13);
       ctx.fillStyle = '#ee5776';
-      ctx.fillRect(453, 642, 374 * boss.hp / boss.maxHp, 7);
+      ctx.fillRect(453, 642, 374 * boss.hp / boss.maxHp, 13);
     }
     banner(ctx, world);
   }

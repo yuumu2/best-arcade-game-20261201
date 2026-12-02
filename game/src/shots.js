@@ -15,7 +15,18 @@ export function pilot(world) {
   };
 }
 
-const frames = { graze: 536, gameover: 1320 };
+function chainPilot(world) {
+  const target = world.enemies.filter(enemy => enemy.y < 640)
+    .sort((a, b) => a.hp - b.hp || b.y - a.y)[0] ?? world.queue[0];
+  const x = target?.x ?? 640;
+  return {
+    x: axis(x - world.player.x),
+    y: axis(608 - world.player.y),
+    fire: world.enemies.length > 0
+  };
+}
+
+const frames = { gameover: 1320 };
 
 function pilotFrame(world) {
   tick(world, pilot(world));
@@ -51,6 +62,27 @@ function coverFrame() {
   throw new Error('No matching cover frame within 14000 frames');
 }
 
+function grazeFrame() {
+  const world = newWorld(SHOT_SEED);
+  const comboThresholds = [8, 6, 5, 4, 3, 2];
+  let best;
+  for (let frame = 1; frame <= 30000; frame++) {
+    tick(world, chainPilot(world));
+    if (world.state !== 'play') break;
+    if (world.player.invulnerable > 0 || world.combo < 2) continue;
+    const points = Math.max(0, ...world.floaters.filter(floater => floater.life >= 0.5)
+      .map(floater => floater.points));
+    if (!points) continue;
+    const tier = comboThresholds.findIndex(combo => world.combo >= combo) + 1;
+    const hostile = world.hostile.length;
+    if (!best || (best.tier - tier || points - best.points || hostile - best.hostile) > 0) {
+      best = { frame, tier, points, hostile };
+    }
+  }
+  if (best) return best.frame;
+  throw new Error('No matching graze frame within 30000 frames');
+}
+
 export function captureScene(scene) {
   if (scene === 'systems') {
     const world = newWorld(SHOT_SEED);
@@ -64,22 +96,16 @@ export function captureScene(scene) {
     for (let frame = 0; frame < count; frame++) pilotFrame(world);
     return world;
   }
+  if (scene === 'graze') {
+    const count = grazeFrame();
+    const world = newWorld(SHOT_SEED);
+    for (let frame = 0; frame < count; frame++) tick(world, chainPilot(world));
+    return world;
+  }
   if (!Object.hasOwn(frames, scene)) throw new Error(`Unknown shot scene: ${scene}`);
   const world = newWorld(SHOT_SEED);
-  let grazeLane;
   for (let frame = 0; frame < frames[scene]; frame++) {
-    let command = scene === 'gameover' && frame > 970 ? idle : pilot(world);
-    if (scene === 'graze' && frame >= 325) {
-      const bullet = world.hostile.find(candidate => {
-        const distance = world.player.y - candidate.y;
-        return candidate.vy > 130 && distance > 70 && distance < 126;
-      });
-      if (grazeLane === undefined && bullet) {
-        grazeLane = bullet.x + (world.player.y - bullet.y) / bullet.vy * bullet.vx - 23;
-      }
-      const dx = (grazeLane ?? world.player.x) - world.player.x;
-      command = { x: axis(dx), y: 0, fire: frame === 424 };
-    }
+    const command = scene === 'gameover' && frame > 970 ? idle : pilot(world);
     tick(world, command);
   }
   return world;

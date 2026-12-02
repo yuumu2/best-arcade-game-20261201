@@ -21,7 +21,7 @@ export const WAVES = [
 
 export const DRONES = {
   darter: { hp: 1, radius: 19, speed: 48, score: 100, color: '#ff516b' },
-  weaver: { hp: 2, radius: 23, speed: 40, score: 180, color: '#ba91ff' },
+  weaver: { hp: 2, radius: 23, speed: 40, score: 180, color: '#7f9cff' },
   splitter: { hp: 5, radius: 29, speed: 33, score: 350, color: '#70f68d' },
   mini: { hp: 1, radius: 12, speed: 93, score: 90, color: '#a8fa76' },
   bulwark: { hp: 7, radius: 31, speed: 26, score: 520, color: '#ff9d4d' },
