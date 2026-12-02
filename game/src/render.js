@@ -281,7 +281,7 @@ function hud(ctx, world) {
   line(ctx, 39, 678, 1241, 678, '#34496d');
 
   text(ctx, 'STARFALL ARENA', 39, 28, 22, ink, 'left', display);
-  text(ctx, 'LIVES', 39, 66, 15, pale);
+  text(ctx, 'LIVES', 39, 66, 17, pale);
   ctx.fillStyle = '#0c1730';
   ctx.fillRect(100, 49, 127, 34);
   ctx.strokeStyle = '#476b8f';
@@ -296,13 +296,13 @@ function hud(ctx, world) {
   if (world.player.shield) shieldIcon(ctx, 224, 66);
 
   text(ctx, `SCORE ${number(world.score)}`, 640, 29, 32, ink, 'center');
-  text(ctx, `HI ${number(world.high)}`, 640, 57, 16, pale, 'center');
+  text(ctx, `HI ${number(world.high)}`, 640, 57, 18, pale, 'center');
   ctx.fillStyle = '#22314e';
   ctx.fillRect(479, 76, 322, 7);
   const overdrive = world.combo >= OVERDRIVE_COMBO;
   ctx.fillStyle = world.grazeFlash > 0 || overdrive ? gold : aqua;
   ctx.fillRect(479, 76, 322 * Math.min(1, world.chain / CHAIN_TIME), 7);
-  text(ctx, `COMBO ×${world.combo}`, 828, 80, 17, overdrive ? gold : aqua);
+  text(ctx, `COMBO ×${world.combo}`, 828, 80, 19, overdrive ? gold : aqua);
   if (overdrive) {
     polygon(ctx, [489, 89, 791, 89, 780, 110, 500, 110], '#5b3824', '#f1bd66');
     text(ctx, 'OVERDRIVE', 640, 99, 17, '#fff1b3', 'center');
@@ -313,7 +313,7 @@ function hud(ctx, world) {
     ctx.fillStyle = i === world.wave ? aqua : i <= world.survived ? '#648fab' : '#263552';
     ctx.fillRect(1051 + (i - 1) * 19, 61, 15, 5);
   }
-  text(ctx, 'ARROWS / WASD  MOVE     Z / SPACE  FIRE     R  RESTART', 39, 698, 14, pale);
+  text(ctx, 'ARROWS / WASD  MOVE     Z / SPACE  FIRE     R  RESTART', 39, 698, 15, pale);
   text(ctx, 'CREDIT 1', 1240, 698, 18, gold, 'right');
 }
 
@@ -332,24 +332,19 @@ function titleScreen(ctx, world) {
     '#101831', '#65e6c9', 2);
   line(ctx, 315, 163, 988, 163, aqua, 3);
   text(ctx, 'STARFALL ARENA', 640, 198, 58, ink, 'center', display);
-  text(ctx, 'ONE WASP - TEN WAVES - NO CONTINUES', 640, 238, 17, pale, 'center');
+  text(ctx, 'ONE WASP - TEN WAVES - NO CONTINUES', 640, 238, 19, pale, 'center');
   const inventory = [
-    '10 WAVES OF ESCALATING DRONE PATTERNS',
-    '4 DRONE TYPES - EVERY ATTACK HAS A TELL:',
-    '  DARTER FLASHES TWICE, THEN DIVES',
-    '  WEAVER GLOWS WHILE ITS AIMED SHOT CHARGES',
-    '  SPLITTER BREAKS INTO 3 MINIS, MAY DROP A SHIELD',
-    '  BULWARK ARMOUR CRACKS AS IT TAKES DAMAGE',
-    'DREADNOUGHT BOSS - WAVES 5 & 10',
-    '  TURRETS GLOW BEFORE EACH VOLLEY',
-    'COMBO x1-x16 - CHAIN KILLS, KEEP THE BAR ALIVE',
-    'GRAZE - SKIM A BULLET FOR +50 x COMBO',
-    'OVERDRIVE AT x8 - GOLD WASP, FASTER FIRE'
+    '10 WAVES',
+    '4 DRONE TYPES, EACH WITH A TELL',
+    'DREADNOUGHT: WAVES 5 + 10',
+    'COMBO UP TO x16',
+    'GRAZE CHARGES OVERDRIVE',
+    'SHIELD PICKUPS'
   ];
-  inventory.forEach((entry, index) => text(ctx, entry, 316, 276 + index * 27, 20));
+  inventory.forEach((entry, index) => text(ctx, entry, 640, 300 + index * 47, 31, ink, 'center'));
   ctx.fillStyle = '#223453';
-  ctx.fillRect(444, 568, 392, 34);
-  text(ctx, 'PRESS Z OR SPACE TO LAUNCH', 640, 585, 20, aqua, 'center');
+  ctx.fillRect(424, 560, 432, 40);
+  text(ctx, 'PRESS Z OR SPACE TO LAUNCH', 640, 580, 22, aqua, 'center');
 }
 
 function ending(ctx, world) {

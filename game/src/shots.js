@@ -24,9 +24,9 @@ function pilotFrame(world) {
 function coverFrame() {
   const world = newWorld(SHOT_SEED);
   let best;
-  for (let frame = 1; frame <= 4200; frame++) {
+  for (let frame = 1; frame <= 14000; frame++) {
     pilotFrame(world);
-    if (world.state !== 'play' || world.wave > 5 || (world.wave === 5 && world.waveAge > 8.5)) break;
+    if (world.state !== 'play' || world.wave > 5 || (world.wave === 5 && world.waveAge > 30)) break;
     if (world.wave !== 5 || world.waveAge < 2.6 || world.hostile.length < 4) continue;
     const boss = world.enemies.find(enemy => enemy.kind === 'boss');
     if (!boss) continue;
@@ -39,14 +39,16 @@ function coverFrame() {
     }
     const { combo, chain } = world;
     const hostile = world.hostile.length;
+    const left = world.enemies.filter(enemy => enemy.x < 640).length +
+      world.hostile.filter(bullet => bullet.x < 640).length;
     const telling = Number(boss.phase === 'tell');
     if (!best || (best.tier - tier || combo - best.combo || chain - best.chain ||
-        hostile - best.hostile || telling - best.telling) > 0) {
-      best = { frame, tier, combo, chain, hostile, telling };
+        hostile - best.hostile || left - best.left || telling - best.telling) > 0) {
+      best = { frame, tier, combo, chain, hostile, left, telling };
     }
   }
   if (best) return best.frame;
-  throw new Error('No matching cover frame within 4200 frames');
+  throw new Error('No matching cover frame within 14000 frames');
 }
 
 export function captureScene(scene) {
