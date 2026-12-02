@@ -15,19 +15,58 @@ export function pilot(world) {
   };
 }
 
-const frames = { cover: 1049, boss: 2024, graze: 536, gameover: 1320 };
+const frames = { graze: 536, gameover: 1320 };
+
+function pilotFrame(world) {
+  tick(world, pilot(world));
+}
+
+function coverFrame() {
+  const world = newWorld(SHOT_SEED);
+  let best;
+  for (let frame = 1; frame <= 4200; frame++) {
+    pilotFrame(world);
+    if (world.state !== 'play' || world.wave > 5 || (world.wave === 5 && world.waveAge > 8.5)) break;
+    if (world.wave !== 5 || world.waveAge < 2.6 || world.hostile.length < 4) continue;
+    const boss = world.enemies.find(enemy => enemy.kind === 'boss');
+    if (!boss) continue;
+    let tier = 4;
+    if (boss.flash <= 0) {
+      const { invulnerable } = world.player;
+      if (invulnerable <= 0) tier = 1;
+      else if (Math.floor(invulnerable * 12) % 2 === 0) tier = 2;
+      else tier = 3;
+    }
+    const { combo, chain } = world;
+    const hostile = world.hostile.length;
+    const telling = Number(boss.phase === 'tell');
+    if (!best || (best.tier - tier || combo - best.combo || chain - best.chain ||
+        hostile - best.hostile || telling - best.telling) > 0) {
+      best = { frame, tier, combo, chain, hostile, telling };
+    }
+  }
+  if (best) return best.frame;
+  throw new Error('No matching cover frame within 4200 frames');
+}
 
 export function captureScene(scene) {
+  if (scene === 'systems') {
+    const world = newWorld(SHOT_SEED);
+    world.state = 'title';
+    for (let frame = 0; frame < 45; frame++) tick(world, idle);
+    return world;
+  }
+  if (scene === 'cover') {
+    const count = coverFrame();
+    const world = newWorld(SHOT_SEED);
+    for (let frame = 0; frame < count; frame++) pilotFrame(world);
+    return world;
+  }
   if (!Object.hasOwn(frames, scene)) throw new Error(`Unknown shot scene: ${scene}`);
   const world = newWorld(SHOT_SEED);
   let grazeLane;
   for (let frame = 0; frame < frames[scene]; frame++) {
     let command = scene === 'gameover' && frame > 970 ? idle : pilot(world);
-    if (scene === 'cover' && frame >= 954) {
-      // Move into the open lane as the next Darter winds up.
-      command = { x: axis(680 - world.player.x), y: axis(480 - world.player.y), fire: frame >= 1038 };
-    }
-    if (scene === 'boss' && frame >= 1995 && frame < 2014) command.fire = false;
     if (scene === 'graze' && frame >= 325) {
       const bullet = world.hostile.find(candidate => {
         const distance = world.player.y - candidate.y;

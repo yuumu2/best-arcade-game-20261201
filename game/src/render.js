@@ -13,6 +13,12 @@ const stars = Array.from({ length: 220 }, () => ({
   x: random() * WIDTH, y: random() * HEIGHT, size: 0.6 + random() * 2,
   light: 0.13 + random() * 0.63
 }));
+const brightStars = Array.from({ length: 24 }, () => ({
+  x: FIELD.left + random() * (FIELD.right - FIELD.left),
+  y: random() * (FIELD.bottom - FIELD.top),
+  size: 2.5 + random() * 1.5,
+  light: 0.55 + random() * 0.35
+}));
 
 function text(ctx, value, x, y, size, color = ink, align = 'left', font = mono) {
   ctx.font = `700 ${size}px ${font}`;
@@ -61,19 +67,44 @@ function glow(ctx, x, y, radius, color) {
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
+function clipField(ctx) {
+  ctx.beginPath();
+  ctx.rect(FIELD.left, FIELD.top, FIELD.right - FIELD.left, FIELD.bottom - FIELD.top);
+  ctx.clip();
+}
+
 function background(ctx, world) {
   const haze = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  haze.addColorStop(0, '#080c21');
-  haze.addColorStop(0.55, '#101436');
-  haze.addColorStop(1, '#08091a');
+  haze.addColorStop(0, '#040a20');
+  haze.addColorStop(0.55, '#0b1438');
+  haze.addColorStop(1, '#04071a');
   ctx.fillStyle = haze;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.save();
+  clipField(ctx);
   glow(ctx, 280, 320, 390, '#143d625e');
   glow(ctx, 1040, 400, 480, '#57296652');
+  const band = ctx.createLinearGradient(580, 262, 700, 518);
+  band.addColorStop(0, '#8ebaff00');
+  band.addColorStop(0.5, '#8ebaff15');
+  band.addColorStop(1, '#8ebaff00');
+  ctx.fillStyle = band;
+  ctx.fillRect(FIELD.left, FIELD.top, FIELD.right - FIELD.left, FIELD.bottom - FIELD.top);
+  glow(ctx, 420, 412, 220, '#21baad29');
+  glow(ctx, 846, 338, 246, '#ca3aab26');
   for (const star of stars) {
     ctx.globalAlpha = star.light;
     ctx.fillStyle = star.size > 2.25 ? '#a4e8ff' : '#8a9fc1';
     ctx.fillRect(star.x, (star.y + world.time * star.size * 7) % HEIGHT, star.size, star.size);
+  }
+  for (const star of brightStars) {
+    const y = FIELD.top + (star.y + world.time * star.size * 12) % (FIELD.bottom - FIELD.top);
+    ctx.globalAlpha = star.light * 0.45;
+    line(ctx, star.x - 4, y, star.x + 4, y, '#9fdcff');
+    line(ctx, star.x, y - 4, star.x, y + 4, '#9fdcff');
+    ctx.globalAlpha = star.light;
+    ctx.fillStyle = '#daefff';
+    ctx.fillRect(star.x - star.size / 2, y - star.size / 2, star.size, star.size);
   }
   ctx.globalAlpha = 1;
   const overdrive = world.combo >= OVERDRIVE_COMBO;
@@ -85,6 +116,7 @@ function background(ctx, world) {
     ctx.lineWidth = 2;
     ctx.strokeRect(FIELD.left + 7, FIELD.top + 7, FIELD.right - FIELD.left - 14, FIELD.bottom - FIELD.top - 14);
   }
+  ctx.restore();
   ctx.strokeStyle = world.grazeFlash > 0 ? '#ffe6a4' : overdrive ? '#f0b555' : '#455e8c80';
   ctx.lineWidth = world.grazeFlash > 0 || overdrive ? 3 : 1;
   ctx.strokeRect(FIELD.left, FIELD.top, FIELD.right - FIELD.left, FIELD.bottom - FIELD.top);
@@ -118,6 +150,7 @@ function wasp(ctx, x, y, time, scale = 1, tilt = 0, active = true, overdrive = f
   polygon(ctx, [0, -22, 9, -5, 22, 13, 10, 10, 7, 17, 0, 11, -7, 17,
     -10, 10, -22, 13, -9, -5], overdrive ? '#ffd063' : '#ac702f', '#ffe59c');
   polygon(ctx, [0, -21, 7, 3, 0, 11, -7, 3], '#fff5c7');
+  if (active) line(ctx, -13, 6, -5, -9, '#fff1b899');
   polygon(ctx, [0, -8, 4, 3, 0, 7, -4, 3], '#203455');
   if (active) ring(ctx, 0, 0, 3, '#ffffff');
   ctx.restore();
@@ -154,6 +187,7 @@ function drawBoss(ctx, enemy) {
   ctx.lineWidth = 3;
   ctx.stroke();
 
+  line(ctx, -43, -39, 43, -39, '#ffd6de99');
   polygon(ctx, [-178, -4, -66, -4, -41, -25, 41, -25, 66, -4, 178, -4,
     155, 13, -155, 13], '#4c1736', '#ff8b9b', 1.5);
   line(ctx, -38, -11, 38, -11, '#fff5cb', 3);
@@ -179,6 +213,7 @@ function drawDrone(ctx, enemy) {
   const charge = tellStrength(enemy);
   ctx.save();
   ctx.translate(enemy.x, enemy.y);
+  glow(ctx, 0, 4, enemy.radius + 32, color + '42');
   if (charge) {
     glow(ctx, 0, 0, 53, enemy.kind === 'darter' ? '#ff395b92' : '#ae64ff86');
     ring(ctx, 0, 0, enemy.radius + 10 + 4 * charge, charge > 0.95 ? '#fff9de' : color, 2);
@@ -190,23 +225,25 @@ function drawDrone(ctx, enemy) {
       polygon(ctx, [-7, -11, 0, -37, 7, -11], '#ff637866');
     }
     polygon(ctx, [-22, -12, -13, -8, 0, -15, 13, -8, 22, -12, 15, 6, 0, 18, -15, 6], fill, '#ffd0c9');
+    line(ctx, -12, -5, -2, -11, '#fff1e6');
     polygon(ctx, [-9, -5, 0, -9, 9, -5, 0, 10], '#311a35');
     line(ctx, -6, 0, 6, 0, '#fff0cf', 2);
   } else if (enemy.kind === 'weaver') {
     polygon(ctx, [-24, 1, -14, -13, 0, -8, 14, -13, 24, 1, 11, 3, 0, 18, -11, 3], fill, '#eadbff');
+    line(ctx, -13, -10, -3, -7, '#f8efff');
     polygon(ctx, [-9, 0, 0, -8, 9, 0, 0, 12], '#231842');
     ring(ctx, 0, 2, 4 + charge * 4, '#f8d4ff', 2);
     if (charge) glow(ctx, 0, 5, 22, '#f4c4ffcc');
   }
   if (enemy.kind === 'splitter' || enemy.kind === 'mini') {
     if (enemy.kind === 'mini') ctx.scale(0.48, 0.48);
-    polygon(ctx, [-27, -9, -14, -21, 14, -21, 27, -9, 24, 15, 0, 24, -24, 15], fill, '#bbffd0');
+    polygon(ctx, [-27, -9, -14, -21, 14, -21, 27, -9, 24, 15, 0, 24, -24, 15], fill, '#ceffdc');
     polygon(ctx, [-14, 0, -7, -9, 7, -9, 14, 0, 9, 12, -9, 12], '#153f38');
     for (const x of [-10, 0, 10]) ring(ctx, x, 4, 2.5, '#d3ffe4', 2);
   }
   if (enemy.kind === 'bulwark') {
     polygon(ctx, [-31, -10, -20, -24, 20, -24, 31, -10, 29, 17, 16, 25,
-      -16, 25, -29, 17], fill, '#ffe0ad');
+      -16, 25, -29, 17], fill, '#ffebc8');
     polygon(ctx, [-12, -12, 12, -12, 17, 3, 8, 18, -8, 18, -17, 3], '#663038', '#ffca7e');
     line(ctx, -8, 2, 8, 2, '#fff4c4', 3);
     if (enemy.hp <= 5) {
@@ -245,6 +282,11 @@ function hud(ctx, world) {
 
   text(ctx, 'STARFALL ARENA', 39, 28, 22, ink, 'left', display);
   text(ctx, 'LIVES', 39, 66, 15, pale);
+  ctx.fillStyle = '#0c1730';
+  ctx.fillRect(100, 49, 127, 34);
+  ctx.strokeStyle = '#476b8f';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(100, 49, 127, 34);
   for (let i = 0; i < 3; i++) {
     ctx.globalAlpha = i < world.lives ? 1 : 0.17;
     wasp(ctx, 110 + i * 37, 66, 0, 0.64, 0, false);
@@ -283,6 +325,33 @@ function banner(ctx, world) {
   text(ctx, title, 640, 349, 53, ink, 'center', display);
 }
 
+function titleScreen(ctx, world) {
+  ctx.fillStyle = '#05091cba';
+  ctx.fillRect(FIELD.left, FIELD.top, FIELD.right - FIELD.left, FIELD.bottom - FIELD.top);
+  polygon(ctx, [303, 150, 1007, 150, 1007, 582, 977, 612, 273, 612, 273, 180],
+    '#101831', '#65e6c9', 2);
+  line(ctx, 315, 163, 988, 163, aqua, 3);
+  text(ctx, 'STARFALL ARENA', 640, 198, 58, ink, 'center', display);
+  text(ctx, 'ONE WASP - TEN WAVES - NO CONTINUES', 640, 238, 17, pale, 'center');
+  const inventory = [
+    '10 WAVES OF ESCALATING DRONE PATTERNS',
+    '4 DRONE TYPES - EVERY ATTACK HAS A TELL:',
+    '  DARTER FLASHES TWICE, THEN DIVES',
+    '  WEAVER GLOWS WHILE ITS AIMED SHOT CHARGES',
+    '  SPLITTER BREAKS INTO 3 MINIS, MAY DROP A SHIELD',
+    '  BULWARK ARMOUR CRACKS AS IT TAKES DAMAGE',
+    'DREADNOUGHT BOSS - WAVES 5 & 10',
+    '  TURRETS GLOW BEFORE EACH VOLLEY',
+    'COMBO x1-x16 - CHAIN KILLS, KEEP THE BAR ALIVE',
+    'GRAZE - SKIM A BULLET FOR +50 x COMBO',
+    'OVERDRIVE AT x8 - GOLD WASP, FASTER FIRE'
+  ];
+  inventory.forEach((entry, index) => text(ctx, entry, 316, 276 + index * 27, 20));
+  ctx.fillStyle = '#223453';
+  ctx.fillRect(444, 568, 392, 34);
+  text(ctx, 'PRESS Z OR SPACE TO LAUNCH', 640, 585, 20, aqua, 'center');
+}
+
 function ending(ctx, world) {
   const clear = world.state === 'clear';
   ctx.fillStyle = '#05091cba';
@@ -298,6 +367,7 @@ function ending(ctx, world) {
   text(ctx, 'BEST COMBO', 797, 430, 17, pale, 'center');
   text(ctx, `${world.survived} / 10`, 483, 465, 28, ink, 'center');
   text(ctx, `×${world.best}`, 797, 465, 28, ink, 'center');
+  if (!clear && world.downBy) text(ctx, 'DOWNED BY ' + world.downBy, 640, 487, 17, '#ffb3c0', 'center');
   ctx.fillStyle = '#223453';
   ctx.fillRect(444, 508, 392, 46);
   text(ctx, clear ? `PRESS R FOR LOOP ${world.loop + 1}` : 'PRESS R TO RETRY', 640, 532, 21, aqua, 'center');
@@ -305,6 +375,14 @@ function ending(ctx, world) {
 
 export function render(ctx, world) {
   background(ctx, world);
+  ctx.save();
+  clipField(ctx);
+  const player = world.player;
+  if (world.grazeFlash > 0) {
+    ctx.globalAlpha = world.grazeFlash / 0.45;
+    glow(ctx, player.x, player.y, 90, '#ffda7938');
+    ctx.globalAlpha = 1;
+  }
   for (const core of world.cores) drawCore(ctx, core, world.time);
   for (const pickup of world.pickups) {
     glow(ctx, pickup.x, pickup.y, 35, '#49ffd09c');
@@ -322,12 +400,16 @@ export function render(ctx, world) {
       bullet.x, bullet.y, '#ff5c88', 5);
     ring(ctx, bullet.x, bullet.y, bullet.radius, '#ffe1ed', 2);
   }
+  for (const pulse of world.rings) {
+    const remaining = pulse.life / pulse.maxLife;
+    ctx.globalAlpha = remaining;
+    ring(ctx, pulse.x, pulse.y, 6 + 46 * (1 - remaining), pulse.color, 2);
+  }
   for (const spark of world.sparks) {
     ctx.globalAlpha = Math.min(1, spark.life * 4);
     line(ctx, spark.x, spark.y, spark.x - spark.vx * 0.035, spark.y - spark.vy * 0.035, spark.color, 2);
   }
   ctx.globalAlpha = 1;
-  const player = world.player;
   if (world.lives && (world.shieldFlash || Math.floor(player.invulnerable * 12) % 2 === 0)) {
     wasp(ctx, player.x, player.y, world.time, 1, player.tilt, true, world.combo >= OVERDRIVE_COMBO);
     if (player.shield) {
@@ -338,13 +420,27 @@ export function render(ctx, world) {
   }
   for (const floater of world.floaters) {
     const right = floater.x < 960;
-    const x = floater.x + (right ? 35 : -35);
+    const label = `GRAZE! +${floater.points}`;
+    const anchor = floater.x + (right ? 100 : -100);
     const y = Math.max(141, floater.y - 18 - (0.92 - floater.life) * 55);
+    const align = right ? 'left' : 'right';
+    ctx.font = `700 32px ${display}`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    const metrics = ctx.measureText(label);
+    const width = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight + 24;
+    const leftInset = metrics.actualBoundingBoxLeft + 12;
+    const left = Math.max(FIELD.left + 4, Math.min(FIELD.right - 4 - width, anchor - leftInset));
+    const x = left + leftInset;
     ctx.globalAlpha = Math.min(1, floater.life * 4);
     glow(ctx, x + (right ? 90 : -90), y, 115, '#36252bcc');
-    text(ctx, `GRAZE! +${floater.points}`, x, y, 32, '#ffe09b', right ? 'left' : 'right', display);
+    ctx.fillStyle = 'rgba(8,10,24,0.78)';
+    ctx.fillRect(left, y - metrics.actualBoundingBoxAscent - 7,
+      width, metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + 14);
+    text(ctx, label, x, y, 32, '#ffe09b', align, display);
   }
   ctx.globalAlpha = 1;
+  ctx.restore();
   if (world.state === 'play') {
     const boss = world.enemies.find(enemy => enemy.kind === 'boss');
     if (boss && world.waveAge > 1.65) {
@@ -355,6 +451,7 @@ export function render(ctx, world) {
     }
     banner(ctx, world);
   }
+  else if (world.state === 'title') titleScreen(ctx, world);
   else ending(ctx, world);
   hud(ctx, world);
 }

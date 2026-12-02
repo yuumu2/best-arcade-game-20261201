@@ -1,3 +1,4 @@
+// Copies game/ and screenshots/ to /output by default and writes dossier.json via buildDossier.
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

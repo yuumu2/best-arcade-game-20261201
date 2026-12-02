@@ -14,6 +14,7 @@ if (scene !== null) {
 } else {
   const input = keyboard();
   let world = newWorld();
+  world.state = 'title';
   let previous;
   let accumulator = 0;
   function frame(timestamp) {
