@@ -32,7 +32,7 @@ function pilotFrame(world) {
   tick(world, pilot(world));
 }
 
-function coverFrame() {
+export function coverFrame() {
   const world = newWorld(SHOT_SEED);
   let best;
   for (let frame = 1; frame <= 14000; frame++) {
@@ -50,19 +50,22 @@ function coverFrame() {
     }
     const { combo, chain } = world;
     const hostile = world.hostile.length;
-    const left = world.enemies.filter(enemy => enemy.x < 640).length +
-      world.hostile.filter(bullet => bullet.x < 640).length;
+    const leftEnemies = world.enemies.filter(enemy => enemy.kind !== 'boss' && enemy.x < 640).length;
+    const leftBullets = world.hostile.filter(bullet => bullet.x < 640).length;
+    const bossLeft = boss.x < 640 ? 1 : 0;
+    const left = bossLeft + leftEnemies + leftBullets;
+    const fill = bossLeft * 6 + leftEnemies * 3 + leftBullets;
     const telling = Number(boss.phase === 'tell');
-    if (!best || (best.tier - tier || combo - best.combo || chain - best.chain ||
+    if (!best || (best.tier - tier || fill - best.fill || combo - best.combo || chain - best.chain ||
         hostile - best.hostile || left - best.left || telling - best.telling) > 0) {
-      best = { frame, tier, combo, chain, hostile, left, telling };
+      best = { frame, tier, combo, chain, hostile, left, telling, fill, bossLeft, bossX: boss.x, leftEnemies, leftBullets };
     }
   }
   if (best) return best.frame;
   throw new Error('No matching cover frame within 14000 frames');
 }
 
-function grazeFrame() {
+export function grazeFrame() {
   const world = newWorld(SHOT_SEED);
   const comboThresholds = [8, 6, 5, 4, 3, 2];
   let best;

@@ -439,10 +439,13 @@ export function render(ctx, world) {
   if (world.state === 'play') {
     const boss = world.enemies.find(enemy => enemy.kind === 'boss');
     if (boss && world.waveAge > 1.65) {
+      text(ctx, 'DREADNOUGHT', 441, 648, 20, '#ff8fa5', 'right');
       ctx.fillStyle = '#371b36';
       ctx.fillRect(453, 642, 374, 13);
       ctx.fillStyle = '#ee5776';
       ctx.fillRect(453, 642, 374 * boss.hp / boss.maxHp, 13);
+      text(ctx, `${boss.hp} / ${boss.maxHp}`, 839, 648, 20, pale);
+      text(ctx, 'OBJECTIVE — BREAK THE DREADNOUGHT', 640, 129, 19, gold, 'center');
     }
     banner(ctx, world);
   }
