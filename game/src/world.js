@@ -31,7 +31,7 @@ export function newWorld(seed = 0x57af011, high = 0, loop = 1) {
   const world = {
     seed, random: mulberry32(seed), high, loop, time: 0, state: 'play', downBy: '',
     player: { ...HOME, cooldown: 0, invulnerable: 0, tilt: 0 },
-    score: 0, lives: 3, survived: 0, chain: 0, chainKills: 0, combo: 1, best: 1,
+    score: 0, lives: 3, survived: 0, chain: 0, chainKills: 0, combo: 1, best: 1, grazes: 0,
     shots: [], cores: [], sparks: [], rings: [], floaters: [], pickups: [], impact: 0, grazeFlash: 0, shieldFlash: 0
   };
   startWave(world, 1);
@@ -101,6 +101,7 @@ function segmentDistance(ax, ay, bx, by) {
 
 function graze(world, bullet) {
   bullet.grazed = true;
+  world.grazes++;
   award(world, 50);
   world.grazeFlash = 0.45;
   const { x, y } = world.player;

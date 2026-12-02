@@ -273,6 +273,7 @@ function drawCore(ctx, core, time) {
 }
 
 const number = score => String(score).padStart(6, '0');
+const timeText = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 function hud(ctx, world) {
   ctx.fillStyle = '#060b1cf2';
@@ -356,7 +357,26 @@ function ending(ctx, world) {
   polygon(ctx, [303, 174, 1007, 174, 1007, 550, 977, 580, 273, 580, 273, 204],
     '#101831', clear ? '#65e6c9' : '#d77386', 2);
   line(ctx, 315, 187, 988, 187, clear ? aqua : '#ff7188', 3);
-  text(ctx, clear ? 'ALL WAVES CLEAR' : 'GAME OVER', 640, 245, 58, ink, 'center', display);
+  if (clear) {
+    text(ctx, 'MISSION COMPLETE', 640, 232, 54, ink, 'center', display);
+    text(ctx, 'ALL WAVES CLEAR', 640, 272, 21, gold, 'center');
+    text(ctx, 'FINAL SCORE', 640, 316, 18, pale, 'center');
+    text(ctx, number(world.score), 640, 362, 58, gold, 'center');
+    line(ctx, 377, 399, 903, 399, '#34496d');
+    text(ctx, 'WAVES CLEARED', 395, 430, 17, pale, 'center');
+    text(ctx, 'BEST COMBO', 558, 430, 17, pale, 'center');
+    text(ctx, 'GRAZES', 721, 430, 17, pale, 'center');
+    text(ctx, 'CLEAR TIME', 884, 430, 17, pale, 'center');
+    text(ctx, `${world.survived} / 10`, 395, 465, 28, ink, 'center');
+    text(ctx, `×${world.best}`, 558, 465, 28, ink, 'center');
+    text(ctx, `${world.grazes}`, 721, 465, 28, ink, 'center');
+    text(ctx, timeText(world.time), 884, 465, 28, ink, 'center');
+    ctx.fillStyle = '#223453';
+    ctx.fillRect(444, 508, 392, 46);
+    text(ctx, `PRESS R FOR LOOP ${world.loop + 1}`, 640, 532, 21, aqua, 'center');
+    return;
+  }
+  text(ctx, 'GAME OVER', 640, 245, 58, ink, 'center', display);
   text(ctx, 'FINAL SCORE', 640, 309, 18, pale, 'center');
   text(ctx, number(world.score), 640, 358, 61, gold, 'center');
   line(ctx, 377, 399, 903, 399, '#34496d');
@@ -364,10 +384,10 @@ function ending(ctx, world) {
   text(ctx, 'BEST COMBO', 797, 430, 17, pale, 'center');
   text(ctx, `${world.survived} / 10`, 483, 465, 28, ink, 'center');
   text(ctx, `×${world.best}`, 797, 465, 28, ink, 'center');
-  if (!clear && world.downBy) text(ctx, 'DOWNED BY ' + world.downBy, 640, 487, 17, '#ffb3c0', 'center');
+  if (world.downBy) text(ctx, 'DOWNED BY ' + world.downBy, 640, 487, 17, '#ffb3c0', 'center');
   ctx.fillStyle = '#223453';
   ctx.fillRect(444, 508, 392, 46);
-  text(ctx, clear ? `PRESS R FOR LOOP ${world.loop + 1}` : 'PRESS R TO RETRY', 640, 532, 21, aqua, 'center');
+  text(ctx, 'PRESS R TO RETRY', 640, 532, 21, aqua, 'center');
 }
 
 export function render(ctx, world) {
