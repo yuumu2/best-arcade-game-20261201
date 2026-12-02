@@ -147,8 +147,9 @@ function wasp(ctx, x, y, time, scale = 1, tilt = 0, active = true, overdrive = f
     polygon(ctx, [-10, 13, -4, 14, -7, 29 + 6 * Math.sin(time * 43), 3, 15,
       9, 12, 11, 26, 0, 39 + 6 * Math.cos(time * 36)], '#f8a444');
   }
+  if (active && !overdrive) glow(ctx, 0, 0, 54, '#ffbe6e47');
   polygon(ctx, [0, -22, 9, -5, 22, 13, 10, 10, 7, 17, 0, 11, -7, 17,
-    -10, 10, -22, 13, -9, -5], overdrive ? '#ffd063' : '#ac702f', '#ffe59c');
+    -10, 10, -22, 13, -9, -5], overdrive ? '#ffd063' : '#d18a35', '#ffe59c');
   polygon(ctx, [0, -21, 7, 3, 0, 11, -7, 3], '#fff5c7');
   if (active) line(ctx, -13, 6, -5, -9, '#fff1b899');
   polygon(ctx, [0, -8, 4, 3, 0, 7, -4, 3], '#203455');
@@ -313,8 +314,8 @@ function hud(ctx, world) {
     ctx.fillStyle = i === world.wave ? aqua : i <= world.survived ? '#648fab' : '#263552';
     ctx.fillRect(1051 + (i - 1) * 19, 61, 15, 5);
   }
-  text(ctx, 'ARROWS / WASD  MOVE     Z / SPACE  FIRE     R  RESTART', 39, 698, 15, pale);
-  text(ctx, 'CREDIT 1', 1240, 698, 18, gold, 'right');
+  text(ctx, 'ARROWS / WASD  MOVE     Z / SPACE  FIRE     R  RESTART', 39, 698, 20, ink);
+  text(ctx, 'CREDIT 1', 1240, 698, 24, gold, 'right');
 }
 
 function banner(ctx, world) {
@@ -331,6 +332,7 @@ function titleScreen(ctx, world) {
   polygon(ctx, [303, 150, 1007, 150, 1007, 582, 977, 612, 273, 612, 273, 180],
     '#101831', '#65e6c9', 2);
   line(ctx, 315, 163, 988, 163, aqua, 3);
+  wasp(ctx, 155, 402, world.time, 2.4, 0, true, false);
   text(ctx, 'STARFALL ARENA', 640, 198, 58, ink, 'center', display);
   text(ctx, 'ONE WASP - TEN WAVES - NO CONTINUES', 640, 238, 19, pale, 'center');
   const inventory = [
@@ -439,12 +441,12 @@ export function render(ctx, world) {
   if (world.state === 'play') {
     const boss = world.enemies.find(enemy => enemy.kind === 'boss');
     if (boss && world.waveAge > 1.65) {
-      text(ctx, 'DREADNOUGHT', 441, 648, 20, '#ff8fa5', 'right');
+      text(ctx, 'DREADNOUGHT', 441, 648, 28, '#ff8fa5', 'right');
       ctx.fillStyle = '#371b36';
       ctx.fillRect(453, 642, 374, 13);
       ctx.fillStyle = '#ee5776';
       ctx.fillRect(453, 642, 374 * boss.hp / boss.maxHp, 13);
-      text(ctx, `${boss.hp} / ${boss.maxHp}`, 839, 648, 20, pale);
+      text(ctx, `${boss.hp} / ${boss.maxHp}`, 839, 648, 28, pale);
       text(ctx, 'OBJECTIVE — BREAK THE DREADNOUGHT', 640, 129, 19, gold, 'center');
     }
     banner(ctx, world);
